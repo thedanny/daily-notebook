@@ -1,39 +1,82 @@
 # Daybook
 
-An installable daily notebook for one trusted computer. Select a day, collect tasks, follow links, star priorities and check off finished work. A local SQLite database holds the notebook. External producers can add tasks through [REST and curl](docs/API.md) or [MCP tools](docs/MCP.md).
+Daybook is an installable notebook with one page per day for tasks, notes and links. Attach a GitHub issue and the Slack thread that explains it to the same task, then open either link directly from your list.
 
-## Start with Docker
+Star tasks to move them to the top, filter by category or search across days. Your notebook lives on your computer. You can type tasks yourself or let a local script or AI assistant send them through the [HTTP API](docs/API.md) or [MCP tools](docs/MCP.md).
 
-Use a running Docker engine with Compose and a locally available `node:24-bookworm` image. Run the commands from the project root. The first command checks for the base image. If it is missing, stop before the build and arrange for the image to be available.
+[Quick start](#quick-start) · [Desktop and offline use](#desktop-and-offline-use) · [Integrations](#integrations)
+
+![Daybook showing six fictional tasks, a starred ticket review with GitHub and Slack links, four category tabs and two completed tasks](docs/images/daily-page.png)
+
+## Quick start
+
+Open a terminal in the project folder containing `package.json`. Choose **one** way to start Daybook. Both options use port `4317` by default, and each has its own SQLite database.
+
+**Keep Daybook local.** It has no login. Any process that can reach its HTTP API can read, change or delete tasks. Keep the default loopback binding and avoid exposing the port to a network.
+
+### With Node.js
+
+Use Node.js 24 with npm. Daybook uses built-in Node modules, so you can start it without running `npm install`.
 
 ```sh
-docker image inspect node:24-bookworm
-docker build --network=none --pull=false -t daybook:local .
-docker compose up -d --no-build --pull never --wait
-docker compose ps
+npm start
 ```
 
-Open [Daybook](http://127.0.0.1:4317/). The service publishes only `127.0.0.1:4317` and restarts with Docker unless stopped. Use `docker compose stop` to pause it and `docker compose start` to resume it. The named volume `notebook` holds the database across container replacements. Deleting the volume erases the notebook.
+When the terminal says `Daybook listening on port 4317`, enter `http://127.0.0.1:4317/` in your browser’s address bar. Leave the terminal running while you work. Press **Ctrl+C** to stop the server. Run `npm start` again to reopen the same notebook in `data/daybook.sqlite`.
 
-## Desktop and daily use
+### With Docker Compose
 
-- In Chrome or Edge, use the browser's install action when available. Daybook also offers **Install Daybook** under Settings when the browser supplies an install prompt.
-- On Windows, a browser app-window shortcut is another option. With Node 24 available, run `node build.mjs` and then `.\tools\New-DaybookShortcut.ps1` from PowerShell. The script creates a desktop shortcut using an existing Edge or Chrome installation and copies the icon into local application data. It leaves an existing shortcut alone.
-- On first open, an empty notebook shows six fictional sample tasks. **Clear sample tasks** removes them. Changing an example's content keeps it as a regular task. A feed arriving before first open suppresses the examples.
-- Pick a category tab before adding a task to assign it immediately. **All tasks** adds an uncategorized task. Press Enter to save. Use the chain icon to attach links and notes, or paste a URL into the title. Select a task to edit its date, category, notes or links, or to delete it.
-- Use the arrows or calendar to change days. **Ctrl+K** or **Cmd+K** searches across dates. Settings lets you edit categories. Removing a category keeps its tasks.
-- While the server runs, imports appear on focus and about every 12 seconds when the notebook is visible. After an online visit, the service worker caches the app and browser storage keeps up to 14 recently opened dates for offline reading. Edits require the server. Clear this site's browser storage to remove local cached copies.
+Use a running Docker engine with Linux containers and Docker Compose v2 with `--wait` support. The build uses the `node:24-bookworm` base image. For an offline build, that image must already be available locally. You don’t need Node.js on the host.
 
-## Integrations and privacy
+```sh
+docker compose up --build -d --wait
+```
 
-The [API guide](docs/API.md) covers all REST endpoints, errors and retry behavior. [OpenAPI JSON](http://127.0.0.1:4317/openapi.json) is served by the running app. The [MCP guide](docs/MCP.md) covers Streamable HTTP, `add_task` and `import_tasks`. The [feed](examples/feed.json) and [MCP](examples/mcp.json) examples are synthetic. The app accepts inbound tasks. It does not connect to external accounts or read messages.
+When the command finishes, enter `http://127.0.0.1:4317/` in your browser’s address bar. Check the service status with `docker compose ps` and see startup errors with `docker compose logs daybook`.
 
-The service has no authentication. Any process that can reach the REST service can access and change the notebook. Keep the loopback binding and private Docker network. The database and offline snapshots contain plain text. Do not store access credentials in task text or links. Use synthetic fixtures for development and keep real data, exports and screenshots out of version control.
+Use `docker compose stop` and `docker compose start` to pause and resume. The `notebook` volume keeps your data across container rebuilds. **Deleting the volume erases the notebook.** Switching to `npm start` opens a separate database.
+
+## Your first page
+
+1. **Start fresh.** The first time you open an empty notebook, you’ll see six examples. Select **Clear sample tasks** to remove them. If you edited an example’s content, Daybook keeps it.
+2. **Add a task.** Pick a category tab, type a title and press **Enter**. Use **All tasks** for an uncategorized task. Choose **+ Category** to create a tab.
+3. **Keep links together.** Paste a URL into the title, or select the chain icon to add notes and up to 12 labeled links. Click a task title to edit it or move it to another date.
+4. **Find it again.** Use the arrows or calendar to change days. **Ctrl+K** or **Cmd+K** searches across dates, including notes and links.
+
+<p align="center">
+  <img src="docs/images/task-details.png" width="380" alt="Editing a fictional film club task with a date, two labeled links for posters and a poll, and a note about choosing a design">
+</p>
+
+## Desktop and offline use
+
+Open Daybook in Chrome or Edge and use the browser’s install action when available. You can also choose **Install Daybook** in Settings when the browser offers it. The desktop app still needs the local server for edits.
+
+On Windows, the optional [shortcut script](tools/New-DaybookShortcut.ps1) creates a desktop shortcut that opens Daybook in its own Edge or Chrome window. With Node.js 24 available, run these commands in PowerShell from the project folder.
+
+```powershell
+node build.mjs
+.\tools\New-DaybookShortcut.ps1
+```
+
+After an online visit, the browser can reopen the app and show up to 14 recently viewed days offline. The database and browser cache store task text in plain text. Clearing site data removes the browser’s cached copies.
+
+## Integrations
+
+Daybook accepts incoming tasks from apps and agents on the same computer. It doesn’t read your messages or connect to external accounts. In **Settings**, open **OpenAPI specification** to see the running server’s request and response schemas.
+
+| Client | Local endpoint | Guide |
+| --- | --- | --- |
+| Scripts and apps | `POST /api/import` | [HTTP API and curl examples](docs/API.md) |
+| AI assistants | `http://127.0.0.1:4317/mcp` | [Streamable HTTP setup and tools](docs/MCP.md) |
+
+For safe retries, keep the same `source` and `externalId` for each task. Daybook skips a matching pair across dates and preserves your edits. See the fictional [batch feed](examples/feed.json) and [MCP request](examples/mcp.json) for working examples.
 
 ## Development and testing
 
-Use Node 24 and curl 7.82 or newer. There are no third-party runtime packages or package installation steps. Run `npm test` for the WebAssembly, REST, SQLite, MCP and documented curl checks. Tests use disposable databases and loopback ports. Node may print an experimental SQLite warning.
+The browser runs a [WebAssembly controller](notebook.wat) for day navigation, filtering, progress and task toggles. JavaScript handles the page, storage and network requests. The [build script](build.mjs) generates the WebAssembly module and app icons locally.
 
-To run without Docker, stop any process already using the same port and run `npm start`. This uses a separate `data` directory in the project. Keep the default loopback binding. Build artifacts are generated by `node build.mjs`. The optional browser test requires an existing Playwright Core module and its Chromium browser. If needed, set `DAYBOOK_PLAYWRIGHT` to the installed module directory for the test process, then run `node tests/browser.mjs` after building.
+Run `npm test` with Node.js 24 and curl 7.82 or newer. The tests build the app and exercise WebAssembly, SQLite, REST, MCP and the documented curl examples using disposable databases. Node may print an experimental SQLite warning.
 
-The WebAssembly controller in `notebook.wat` drives navigation, category filtering, list grouping, progress and toggles. `build.mjs` encodes its folded integer instructions and checks the module using Node's WebAssembly runtime. `icons.mjs` draws the app icons. JavaScript provides DOM rendering, browser storage and network access. Docker builds these same assets offline and runs the server as an unprivileged user.
+For the optional browser checks, use an existing Playwright Core installation with Chromium. If the module isn’t available on the normal Node search path, set `DAYBOOK_PLAYWRIGHT` to its directory. Run `node tests/browser.mjs` after the build.
+
+Use fictional data for examples and screenshots. Keep real notebooks, exports and personal browser captures out of Git.
