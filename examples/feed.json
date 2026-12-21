@@ -1,0 +1,22 @@
+{
+  "source": "ExamplePlanner",
+  "date": "2032-02-29",
+  "tasks": [
+    {
+      "externalId": "2032-02-29-checklist",
+      "title": "Review the demo checklist",
+      "category": "Work",
+      "starred": true,
+      "links": [
+        { "url": "https://example.com/checklist", "label": "Checklist" },
+        { "url": "https://github.com/octocat/Hello-World", "label": "Repository" }
+      ]
+    },
+    {
+      "externalId": "2032-02-29-notes",
+      "title": "Outline a demo",
+      "category": "Ideas",
+      "notes": "Use synthetic data only."
+    }
+  ]
+}

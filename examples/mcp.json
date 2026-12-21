@@ -1,0 +1,26 @@
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "tools/call",
+  "params": {
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientInfo": { "name": "example-client", "version": "1.0" },
+      "io.modelcontextprotocol/clientCapabilities": {}
+    },
+    "name": "import_tasks",
+    "arguments": {
+      "source": "ExampleAgent",
+      "date": "2032-02-29",
+      "tasks": [
+        {
+          "externalId": "demo-2032-02-29",
+          "title": "Review the synthetic example",
+          "category": "Work",
+          "url": "https://example.com/demo",
+          "label": "Demo"
+        }
+      ]
+    }
+  }
+}

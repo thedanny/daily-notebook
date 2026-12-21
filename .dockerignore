@@ -1,0 +1,15 @@
+*
+!public/index.html
+!public/app.webmanifest
+!public/app.js
+!public/icons.js
+!public/style.css
+!public/sw.js
+!server.mjs
+!mcp.mjs
+!openapi.mjs
+!store.mjs
+!build.mjs
+!icons.mjs
+!package.json
+!notebook.wat

@@ -1,0 +1,19 @@
+services:
+  daybook:
+    build:
+      context: .
+      network: none
+      pull: false
+    image: daybook:local
+    pull_policy: never
+    ports:
+      - "127.0.0.1:4317:8080"
+    volumes:
+      - notebook:/data
+    restart: unless-stopped
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+volumes:
+  notebook:
